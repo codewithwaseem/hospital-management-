@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Patient List - Sehat Clinic Admin{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="display-4 mb-0">
+                    <i class="fas fa-users me-3"></i>Patient List
+                </h1>
+                <p class="lead mb-0">Manage and view all registered patients.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container mt-5 mb-5">
+    <!-- Search Bar -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <form method="GET" class="d-flex gap-2">
+                <div class="flex-grow-1">
+                    <input type="text" name="search" class="form-control" placeholder="Search by name, email, phone, or CNIC..." 
+                           value="{{ search_query }}">
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-search me-2"></i>Search
+                </button>
+                {% if search_query %}
+                    <a href="{% url 'patient_list' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-times me-2"></i>Clear
+                    </a>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+
+    <!-- Patients Table -->
+    <div class="card">
+        <div class="card-header bg-white">
+            <div class="row align-items-center">
+                <div class="col">
+                    <h5 class="mb-0">
+                        <i class="fas fa-list me-2"></i>Registered Patients
+                    </h5>
+                </div>
+                <div class="col-auto">
+                    <span class="badge bg-primary">{{ patients|length }} Patients</span>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            {% if patients %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr class="border-bottom">
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>CNIC</th>
+                                <th>Registration Date</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for patient in patients %}
+                            <tr>
+                                <td>
+                                    <strong>{{ patient.get_full_name }}</strong>
+                                </td>
+                                <td>
+                                    <small>{{ patient.email }}</small>
+                                </td>
+                                <td>
+                                    {{ patient.phone }}
+                                </td>
+                                <td>
+                                    {{ patient.cnic|default:"N/A" }}
+                                </td>
+                                <td>
+                                    <small>{{ patient.date_joined|date:"d M Y" }}</small>
+                                </td>
+                                <td>
+                                    <a href="{% url 'patient_detail_admin' patient.id %}" class="btn btn-sm btn-primary">
+                                        <i class="fas fa-eye"></i> View Details
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    {% if search_query %}
+                        <i class="fas fa-search fa-4x text-muted mb-3"></i>
+                        <h5>No Patients Found</h5>
+                        <p class="text-muted">No results match your search criteria.</p>
+                    {% else %}
+                        <i class="fas fa-user-injured fa-4x text-muted mb-3"></i>
+                        <h5>No Patients Yet</h5>
+                        <p class="text-muted">There are no registered patients yet.</p>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary w-100">
+                <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+            </a>
+        </div>
+        <div class="col-md-6">
+            <a href="{% url 'register' %}" class="btn btn-primary w-100">
+                <i class="fas fa-user-plus me-2"></i>Add New Patient
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .dashboard-header {
+        background: linear-gradient(135deg, var(--primary-color) 0%, #2a7a9a 100%);
+        color: white;
+        padding: 40px 0;
+        margin-bottom: 30px;
+    }
+
+    .dashboard-header h1,
+    .dashboard-header p {
+        color: white;
+    }
+
+    .card {
+        border: none;
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    }
+
+    .card:hover {
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    }
+
+    .card-header {
+        border-bottom: 1px solid #e3e6f0 !important;
+        padding: 1.5rem;
+    }
+
+    .table tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+
+    .table td {
+        vertical-align: middle;
+        padding: 1rem 0.75rem;
+    }
+
+    .form-control {
+        border-radius: 0.5rem;
+    }
+</style>
+{% endblock %}

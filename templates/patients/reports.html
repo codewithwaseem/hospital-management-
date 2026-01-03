@@ -1,0 +1,233 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Medical Reports - Sehat Clinic{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-8">
+                <h1 class="display-4 mb-0">
+                    <i class="fas fa-chart-line me-3"></i>Medical Reports
+                </h1>
+                <p class="lead mb-0">View your appointment statistics and medical trends.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container mt-5 mb-5">
+    <!-- Quick Stats -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-pie-chart me-2 text-primary"></i>Appointment Status Distribution
+                    </h5>
+                    <div id="statusChart" style="height: 300px; display: flex; align-items: center; justify-content: center;">
+                        <div class="text-center">
+                            {% if appointments_by_status %}
+                                <div class="row mt-3">
+                                    {% for status in appointments_by_status %}
+                                    <div class="col-6 mb-3">
+                                        <div class="p-3 bg-light rounded">
+                                            <h6 class="text-muted mb-2">
+                                                {% if status.status == 'pending' %}
+                                                    Pending
+                                                {% elif status.status == 'approved' %}
+                                                    Approved
+                                                {% elif status.status == 'completed' %}
+                                                    Completed
+                                                {% elif status.status == 'cancelled' %}
+                                                    Cancelled
+                                                {% else %}
+                                                    {{ status.status|title }}
+                                                {% endif %}
+                                            </h6>
+                                            <h3 class="mb-0">{{ status.count }}</h3>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <p class="text-muted">No appointment data available</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-line-chart me-2 text-success"></i>Monthly Appointments Trend
+                    </h5>
+                    <div id="trendChart" style="height: 300px; display: flex; align-items: center; justify-content: center;">
+                        {% if monthly_trend %}
+                            <div class="w-100">
+                                {% for item in monthly_trend %}
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <small class="text-muted">
+                                            {% if item.month %}
+                                                {{ item.month|date:"M Y" }}
+                                            {% else %}
+                                                Unknown
+                                            {% endif %}
+                                        </small>
+                                        <strong>{{ item.count }}</strong>
+                                    </div>
+                                    <div class="progress" style="height: 20px;">
+                                        <div class="progress-bar bg-success" role="progressbar" 
+                                             style="width: {% widthratio item.count 1 100 %}%;">
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="text-muted">No trend data available</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Report -->
+    <div class="card">
+        <div class="card-header bg-white">
+            <h5 class="mb-0">
+                <i class="fas fa-file-alt me-2"></i>Detailed Report Summary
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="text-center py-3">
+                        <div class="display-6 text-primary mb-2">
+                            {% if appointments_by_status %}
+                                {% for status in appointments_by_status %}
+                                    {% if status.status == 'completed' %}
+                                        {{ status.count }}
+                                    {% endif %}
+                                {% endfor %}
+                            {% else %}
+                                0
+                            {% endif %}
+                        </div>
+                        <h6 class="text-muted">Completed Appointments</h6>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-center py-3">
+                        <div class="display-6 text-warning mb-2">
+                            {% if appointments_by_status %}
+                                {% for status in appointments_by_status %}
+                                    {% if status.status == 'pending' %}
+                                        {{ status.count }}
+                                    {% endif %}
+                                {% endfor %}
+                            {% else %}
+                                0
+                            {% endif %}
+                        </div>
+                        <h6 class="text-muted">Pending Appointments</h6>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-center py-3">
+                        <div class="display-6 text-success mb-2">
+                            {% if appointments_by_status %}
+                                {% for status in appointments_by_status %}
+                                    {% if status.status == 'approved' %}
+                                        {{ status.count }}
+                                    {% endif %}
+                                {% endfor %}
+                            {% else %}
+                                0
+                            {% endif %}
+                        </div>
+                        <h6 class="text-muted">Approved Appointments</h6>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-center py-3">
+                        <div class="display-6 text-danger mb-2">
+                            {% if appointments_by_status %}
+                                {% for status in appointments_by_status %}
+                                    {% if status.status == 'cancelled' %}
+                                        {{ status.count }}
+                                    {% endif %}
+                                {% endfor %}
+                            {% else %}
+                                0
+                            {% endif %}
+                        </div>
+                        <h6 class="text-muted">Cancelled Appointments</h6>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-4">
+
+            <h6 class="mb-3">Report Information</h6>
+            <div class="alert alert-info" role="alert">
+                <i class="fas fa-info-circle me-2"></i>
+                <strong>Note:</strong> This report shows your appointment statistics and trends based on your medical history with us.
+                For detailed medical information, please refer to your Medical History section.
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <a href="{% url 'patient_medical_history' %}" class="btn btn-outline-primary btn-block w-100 mb-2">
+                        <i class="fas fa-history me-2"></i>View Medical History
+                    </a>
+                </div>
+                <div class="col-md-6">
+                    <a href="{% url 'patient_dashboard' %}" class="btn btn-outline-secondary btn-block w-100">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .dashboard-header {
+        background: linear-gradient(135deg, var(--primary-color) 0%, #2a7a9a 100%);
+        color: white;
+        padding: 40px 0;
+        margin-bottom: 30px;
+    }
+
+    .dashboard-header h1,
+    .dashboard-header p {
+        color: white;
+    }
+
+    .card {
+        border: none;
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        transition: box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    }
+
+    .card-header {
+        border-bottom: 1px solid #e3e6f0 !important;
+        padding: 1.5rem;
+    }
+
+    .progress {
+        background-color: #e3e6f0;
+    }
+</style>
+{% endblock %}

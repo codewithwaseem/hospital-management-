@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Inventory Reports - Sehat Clinic{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div class="container">
+        <h1 class="display-4 mb-0"><i class="fas fa-chart-bar me-3"></i>Inventory Reports</h1>
+    </div>
+</div>
+
+<div class="container mt-5 mb-5">
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Stock Level Analysis</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">Stock analysis chart coming soon.</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Inventory Value</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">Inventory value chart coming soon.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .dashboard-header {
+        background: linear-gradient(135deg, var(--primary-color) 0%, #2a7a9a 100%);
+        color: white;
+        padding: 40px 0;
+        margin-bottom: 30px;
+    }
+</style>
+{% endblock %}

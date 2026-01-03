@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Staff List - Sehat Clinic{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div class="container">
+        <h1 class="display-4 mb-0"><i class="fas fa-users me-3"></i>Staff Members</h1>
+    </div>
+</div>
+
+<div class="container mt-5 mb-5">
+    <div class="card">
+        <div class="card-header bg-white">
+            <div class="row align-items-center">
+                <div class="col">
+                    <h5 class="mb-0"><i class="fas fa-list me-2"></i>Staff List</h5>
+                </div>
+                <div class="col-auto">
+                    <a href="{% url 'staff_add' %}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus me-1"></i>Add Staff
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <!-- Search and Filters -->
+            <form method="get" class="mb-4">
+                <div class="row">
+                    <div class="col-md-3">
+                        <input type="text" name="search" class="form-control" placeholder="Search staff..." value="{{ search_query }}">
+                    </div>
+                    <div class="col-md-3">
+                        <select name="role" class="form-select">
+                            <option value="">All Roles</option>
+                            <option value="receptionist" {% if role_filter == 'receptionist' %}selected{% endif %}>Receptionist</option>
+                            <option value="nurse" {% if role_filter == 'nurse' %}selected{% endif %}>Nurse</option>
+                            <option value="pharmacist" {% if role_filter == 'pharmacist' %}selected{% endif %}>Pharmacist</option>
+                            <option value="lab_technician" {% if role_filter == 'lab_technician' %}selected{% endif %}>Lab Technician</option>
+                            <option value="cleaner" {% if role_filter == 'cleaner' %}selected{% endif %}>Cleaner</option>
+                            <option value="security" {% if role_filter == 'security' %}selected{% endif %}>Security</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <select name="status" class="form-select">
+                            <option value="">All Status</option>
+                            <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
+                            <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Inactive</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-search me-1"></i>Search
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            {% if staff_members %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-id-card me-2"></i>Employee ID</th>
+                            <th><i class="fas fa-user me-2"></i>Name</th>
+                            <th><i class="fas fa-briefcase me-2"></i>Role</th>
+                            <th><i class="fas fa-building me-2"></i>Department</th>
+                            <th><i class="fas fa-envelope me-2"></i>Email</th>
+                            <th><i class="fas fa-phone me-2"></i>Phone</th>
+                            <th><i class="fas fa-toggle-on me-2"></i>Status</th>
+                            <th><i class="fas fa-cog me-2"></i>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for staff in staff_members %}
+                        <tr>
+                            <td><strong>{{ staff.staff_profile.employee_id }}</strong></td>
+                            <td>{{ staff.get_full_name }}</td>
+                            <td>
+                                <span class="badge bg-info">{{ staff.staff_profile.get_role_display }}</span>
+                            </td>
+                            <td>{{ staff.staff_profile.department }}</td>
+                            <td>{{ staff.email }}</td>
+                            <td>{{ staff.phone }}</td>
+                            <td>
+                                {% if staff.staff_profile.is_active %}
+                                    <span class="badge bg-success">Active</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'staff_detail' staff.id %}" class="btn btn-sm btn-outline-primary me-1">
+                                    <i class="fas fa-eye me-1"></i>View
+                                </a>
+                                <a href="{% url 'staff_edit' staff.id %}" class="btn btn-sm btn-outline-warning">
+                                    <i class="fas fa-edit me-1"></i>Edit
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle me-2"></i>No staff members found. <a href="{% url 'staff_add' %}" class="alert-link">Add one now!</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .dashboard-header {
+        background: linear-gradient(135deg, var(--primary-color) 0%, #2a7a9a 100%);
+        color: white;
+        padding: 40px 0;
+        margin-bottom: 30px;
+    }
+</style>
+{% endblock %}
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-search me-1"></i>Search
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            {% if staff_members %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-id-badge me-2"></i>Employee ID</th>
+                            <th><i class="fas fa-user me-2"></i>Name</th>
+                            <th><i class="fas fa-envelope me-2"></i>Email</th>
+                            <th><i class="fas fa-phone me-2"></i>Phone</th>
+                            <th><i class="fas fa-briefcase me-2"></i>Role</th>
+                            <th><i class="fas fa-building me-2"></i>Department</th>
+                            <th><i class="fas fa-info-circle me-2"></i>Status</th>
+                            <th><i class="fas fa-cog me-2"></i>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for staff in staff_members %}
+                        <tr>
+                            <td><strong>{{ staff.staff_profile.employee_id }}</strong></td>
+                            <td>{{ staff.get_full_name }}</td>
+                            <td>{{ staff.email }}</td>
+                            <td>{{ staff.phone }}</td>
+                            <td>
+                                <span class="badge bg-info">{{ staff.staff_profile.role|upper }}</span>
+                            </td>
+                            <td>{{ staff.staff_profile.department }}</td>
+                            <td>
+                                {% if staff.staff_profile.is_active %}
+                                    <span class="badge bg-success">Active</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'staff_detail' staff.id %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-eye me-1"></i>View
+                                </a>
+                                <a href="{% url 'staff_edit' staff.id %}" class="btn btn-sm btn-outline-secondary">
+                                    <i class="fas fa-edit me-1"></i>Edit
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle me-2"></i>No staff members found. <a href="{% url 'staff_add' %}" class="alert-link">Add one now!</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .dashboard-header {
+        background: linear-gradient(135deg, var(--primary-color) 0%, #2a7a9a 100%);
+        color: white;
+        padding: 40px 0;
+        margin-bottom: 30px;
+    }
+</style>
+{% endblock %}

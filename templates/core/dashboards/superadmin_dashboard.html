@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Super Admin Dashboard - Sehat Clinic{% endblock %}
+
+{% block content %}
+<style>
+    .dashboard-header {
+        background: linear-gradient(135deg, #1a5f7a 0%, #0d3d4f 100%);
+        color: white;
+        padding: 40px 0;
+        margin-bottom: 30px;
+    }
+    
+    .stat-card {
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    
+    .stat-card h2 {
+        color: #1a5f7a;
+    }
+    
+    .card-icon {
+        color: #57cc99;
+        opacity: 0.3;
+    }
+    
+    .quick-action {
+        transition: all 0.3s;
+    }
+    
+    .quick-action:hover {
+        transform: translateY(-3px);
+    }
+</style>
+
+<div class="dashboard-header">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="display-4 mb-0">
+                    <i class="fas fa-shield-alt me-3"></i>Super Admin Dashboard
+                </h1>
+                <p class="lead mb-0">Welcome, {{ user.get_full_name }}! Manage your hospital efficiently.</p>
+            </div>
+            <div class="col-md-4 text-end">
+                <div class="d-flex align-items-center justify-content-end">
+                    <div class="me-3">
+                        <small class="text-light">Last Login</small>
+                        <div class="fw-bold">{{ user.last_login|date:"M d, Y H:i" }}</div>
+                    </div>
+                    <div class="dropdown">
+                        <button class="btn btn-light dropdown-toggle" type="button" id="quickActions" 
+                                data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-bolt me-2"></i>Quick Actions
+                        </button>
+                        <ul class="dropdown-menu" aria-labelledby="quickActions">
+                            <li><a class="dropdown-item" href="{% url 'user_approval' %}">
+                                <i class="fas fa-user-check me-2"></i>Approve Users
+                            </a></li>
+                            <li><a class="dropdown-item" href="{% url 'manage_doctors' %}">
+                                <i class="fas fa-stethoscope me-2"></i>Manage Doctors
+                            </a></li>
+                            <li><a class="dropdown-item" href="{% url 'manage_patients' %}">
+                                <i class="fas fa-user-injured me-2"></i>Manage Patients
+                            </a></li>
+                            <li><a class="dropdown-item" href="{% url 'manage_staff' %}">
+                                <i class="fas fa-people-carry me-2"></i>Manage Staff
+                            </a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container mt-5">
+    <!-- Go to Admin Control Panel Button -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <a href="{% url 'admin_dashboard' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-cogs me-2"></i>Go to Admin Control Panel
+            </a>
+        </div>
+    </div>
+    
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stat-card h-100 quick-action">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-8">
+                            <h6 class="text-uppercase text-muted mb-2">Total Patients</h6>
+                            <h2 class="mb-0">{{ total_patients }}</h2>
+                        </div>
+                        <div class="col-4 text-end">
+                            <i class="fas fa-user-injured card-icon" style="font-size: 2.5rem;"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <a href="{% url 'manage_patients' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stat-card h-100 quick-action">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-8">
+                            <h6 class="text-uppercase text-muted mb-2">Total Doctors</h6>
+                            <h2 class="mb-0">{{ total_doctors }}</h2>
+                        </div>
+                        <div class="col-4 text-end">
+                            <i class="fas fa-user-md card-icon" style="font-size: 2.5rem;"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <a href="{% url 'manage_doctors' %}" class="btn btn-sm btn-outline-primary">Manage Doctors</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stat-card h-100 quick-action">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-8">
+                            <h6 class="text-uppercase text-muted mb-2">Pending Approvals</h6>
+                            <h2 class="mb-0 text-warning">{{ pending_approvals }}</h2>
+                        </div>
+                        <div class="col-4 text-end">
+                            <i class="fas fa-clock card-icon text-warning" style="font-size: 2.5rem;"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <a href="{% url 'user_approval' %}" class="btn btn-sm btn-warning">Review Now</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stat-card h-100 quick-action">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-8">
+                            <h6 class="text-uppercase text-muted mb-2">Total Staff</h6>
+                            <h2 class="mb-0">{{ total_staff }}</h2>
+                        </div>
+                        <div class="col-4 text-end">
+                            <i class="fas fa-people-carry card-icon" style="font-size: 2.5rem;"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <a href="{% url 'manage_staff' %}" class="btn btn-sm btn-outline-primary">Manage Staff</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

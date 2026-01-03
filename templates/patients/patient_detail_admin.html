@@ -1,0 +1,236 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Patient Details - Sehat Clinic Admin{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-8">
+                <h1 class="display-4 mb-0">
+                    <i class="fas fa-user-injured me-3"></i>{{ patient.get_full_name }}
+                </h1>
+                <p class="lead mb-0">Patient Information & Medical Records</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container mt-5 mb-5">
+    <div class="row">
+        <!-- Patient Information -->
+        <div class="col-lg-4 mb-4">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-user-circle me-2"></i>Patient Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="text-muted small text-uppercase">Full Name</label>
+                        <p class="mb-0">{{ patient.get_full_name }}</p>
+                    </div>
+                    <hr>
+                    <div class="mb-3">
+                        <label class="text-muted small text-uppercase">Email</label>
+                        <p class="mb-0"><a href="mailto:{{ patient.email }}">{{ patient.email }}</a></p>
+                    </div>
+                    <hr>
+                    <div class="mb-3">
+                        <label class="text-muted small text-uppercase">Phone</label>
+                        <p class="mb-0">{{ patient.phone }}</p>
+                    </div>
+                    <hr>
+                    <div class="mb-3">
+                        <label class="text-muted small text-uppercase">CNIC</label>
+                        <p class="mb-0">{{ patient.cnic|default:"Not provided" }}</p>
+                    </div>
+                    <hr>
+                    <div class="mb-3">
+                        <label class="text-muted small text-uppercase">Registration Date</label>
+                        <p class="mb-0">{{ patient.date_joined|date:"d M Y, h:i A" }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Health Profile -->
+            {% if patient_profile %}
+            <div class="card mt-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-heart me-2"></i>Health Profile
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="text-muted small text-uppercase">Age</label>
+                        <p class="mb-0">{{ patient_profile.age|default:"N/A" }} years</p>
+                    </div>
+                    <hr>
+                    <div class="mb-3">
+                        <label class="text-muted small text-uppercase">Blood Group</label>
+                        <p class="mb-0">
+                            <span class="badge bg-danger">{{ patient_profile.blood_group|default:"N/A" }}</span>
+                        </p>
+                    </div>
+                    <hr>
+                    <div class="mb-3">
+                        <label class="text-muted small text-uppercase">Gender</label>
+                        <p class="mb-0">{{ patient_profile.gender|title|default:"N/A" }}</p>
+                    </div>
+                    <hr>
+                    <div class="mb-3">
+                        <label class="text-muted small text-uppercase">Allergies</label>
+                        <p class="mb-0">{{ patient_profile.allergies|default:"None recorded" }}</p>
+                    </div>
+                    <hr>
+                    <div class="mb-3">
+                        <label class="text-muted small text-uppercase">Current Medications</label>
+                        <p class="mb-0">{{ patient_profile.current_medications|default:"None" }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Appointments & Medical Records -->
+        <div class="col-lg-8">
+            <!-- Statistics -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <div class="display-6 text-primary mb-2">{{ total_appointments }}</div>
+                            <h6 class="text-muted">Total Appointments</h6>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <div class="display-6 text-success mb-2">{{ completed_appointments }}</div>
+                            <h6 class="text-muted">Completed Appointments</h6>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Appointments -->
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-calendar-alt me-2"></i>Recent Appointments
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if appointments %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr class="border-bottom">
+                                        <th>Date & Time</th>
+                                        <th>Doctor</th>
+                                        <th>Type</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for appointment in appointments %}
+                                    <tr>
+                                        <td>
+                                            <small>{{ appointment.appointment_date|date:"d M Y" }} at {{ appointment.appointment_time|time:"h:i A" }}</small>
+                                        </td>
+                                        <td>
+                                            Dr. {{ appointment.doctor.get_full_name }}
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-info">{{ appointment.get_appointment_type_display }}</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-{% if appointment.status == 'completed' %}success{% elif appointment.status == 'pending' %}warning{% elif appointment.status == 'approved' %}primary{% else %}secondary{% endif %}">
+                                                {{ appointment.get_status_display }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <a href="{% url 'appointment_detail' appointment.id %}" class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-eye"></i> View
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No appointments found.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="row mt-4">
+                <div class="col-6">
+                    <a href="{% url 'patient_list' %}" class="btn btn-outline-secondary w-100">
+                        <i class="fas fa-arrow-left me-2"></i>Back to List
+                    </a>
+                </div>
+                <div class="col-6">
+                    <a href="{% url 'dashboard' %}" class="btn btn-outline-primary w-100">
+                        <i class="fas fa-home me-2"></i>Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .dashboard-header {
+        background: linear-gradient(135deg, var(--primary-color) 0%, #2a7a9a 100%);
+        color: white;
+        padding: 40px 0;
+        margin-bottom: 30px;
+    }
+
+    .dashboard-header h1,
+    .dashboard-header p {
+        color: white;
+    }
+
+    .card {
+        border: none;
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    }
+
+    .card-header {
+        border-bottom: 1px solid #e3e6f0 !important;
+        padding: 1.5rem;
+    }
+
+    .table tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+
+    .table td {
+        vertical-align: middle;
+        padding: 1rem 0.75rem;
+    }
+
+    .badge {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.75rem;
+    }
+</style>
+{% endblock %}

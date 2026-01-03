@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Doctor List - Sehat Clinic Admin{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div class="container">
+        <h1 class="display-4 mb-0"><i class="fas fa-stethoscope me-3"></i>Doctors</h1>
+    </div>
+</div>
+
+<div class="container mt-5 mb-5">
+    <div class="card">
+        <div class="card-header bg-white">
+            <div class="row align-items-center">
+                <div class="col">
+                    <h5 class="mb-0"><i class="fas fa-list me-2"></i>Doctor List</h5>
+                </div>
+                <div class="col-auto">
+                    <a href="{% url 'register' %}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus me-1"></i>Add Doctor
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <!-- Search -->
+            <form method="get" class="mb-4">
+                <div class="row">
+                    <div class="col-md-9">
+                        <input type="text" name="search" class="form-control" placeholder="Search doctors by name, email, or specialization..." value="{{ search_query }}">
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-search me-1"></i>Search
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            {% if doctors %}
+            <div class="row">
+                {% for doctor in doctors %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card stat-card h-100">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="fas fa-user-md" style="font-size: 2.5rem; color: var(--primary-color); opacity: 0.3;"></i>
+                                <div class="ms-3">
+                                    <h6 class="mb-0">Dr. {{ doctor.get_full_name }}</h6>
+                                    <small class="text-muted">{{ doctor.email }}</small>
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                {% if doctor.doctor_profile %}
+                                <p class="mb-1"><strong>Specialization:</strong> {{ doctor.doctor_profile.specialization }}</p>
+                                <p class="mb-1"><strong>Department:</strong> {{ doctor.doctor_profile.department }}</p>
+                                <p class="mb-1"><strong>Experience:</strong> {{ doctor.doctor_profile.experience_years }} years</p>
+                                <p class="mb-3"><strong>Fee:</strong> Rs. {{ doctor.doctor_profile.consultation_fee }}</p>
+                                {% endif %}
+                                <a href="{% url 'doctor_detail_admin' doctor.id %}" class="btn btn-sm btn-primary w-100">
+                                    <i class="fas fa-eye me-1"></i>View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle me-2"></i>No doctors found. <a href="{% url 'register' %}" class="alert-link">Register one now!</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .dashboard-header {
+        background: linear-gradient(135deg, var(--primary-color) 0%, #2a7a9a 100%);
+        color: white;
+        padding: 40px 0;
+        margin-bottom: 30px;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Equipment - Sehat Clinic{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div class="container">
+        <h1 class="display-4 mb-0"><i class="fas fa-tools me-3"></i>Medical Equipment</h1>
+    </div>
+</div>
+
+<div class="container mt-5 mb-5">
+    <div class="card">
+        <div class="card-header bg-white">
+            <div class="row align-items-center">
+                <div class="col">
+                    <h5 class="mb-0"><i class="fas fa-list me-2"></i>Equipment Inventory</h5>
+                </div>
+                <div class="col-auto">
+                    <a href="{% url 'equipment_form' %}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus me-1"></i>Add Equipment
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            {% if equipment %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-tools me-2"></i>Equipment Name</th>
+                            <th><i class="fas fa-cubes me-2"></i>Quantity</th>
+                            <th><i class="fas fa-info-circle me-2"></i>Status</th>
+                            <th><i class="fas fa-calendar me-2"></i>Purchase Date</th>
+                            <th><i class="fas fa-flask me-2"></i>Last Test Date</th>
+                            <th><i class="fas fa-cog me-2"></i>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in equipment %}
+                        <tr>
+                            <td><strong>{{ item.name }}</strong></td>
+                            <td>{{ item.quantity }}</td>
+                            <td>
+                                {% if item.status == 'working' %}
+                                    <span class="badge bg-success">Working</span>
+                                {% elif item.status == 'maintenance' %}
+                                    <span class="badge bg-warning text-dark">Under Maintenance</span>
+                                {% elif item.status == 'damaged' %}
+                                    <span class="badge bg-danger">Damaged</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ item.purchase_date|date:"M d, Y" }}</td>
+                            <td>{{ item.last_test_date|date:"M d, Y"|default:"Not tested" }}</td>
+                            <td>
+                                <a href="{% url 'equipment_detail' item.id %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-eye me-1"></i>View
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle me-2"></i>No equipment found. <a href="{% url 'equipment_form' %}" class="alert-link">Add one now!</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .dashboard-header {
+        background: linear-gradient(135deg, var(--primary-color) 0%, #2a7a9a 100%);
+        color: white;
+        padding: 40px 0;
+        margin-bottom: 30px;
+    }
+</style>
+{% endblock %}

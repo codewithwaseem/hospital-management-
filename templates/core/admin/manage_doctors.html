@@ -1,0 +1,258 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Manage Doctors - Sehat Clinic Admin{% endblock %}
+
+{% block content %}
+<style>
+    .doctors-header {
+        background: linear-gradient(135deg, #4ecdc4 0%, #44b0a0 100%);
+        color: white;
+        padding: 30px 0;
+        margin-bottom: 30px;
+    }
+    
+    .doctor-card {
+        border: none;
+        border-radius: 10px;
+        transition: all 0.3s;
+        margin-bottom: 20px;
+    }
+    
+    .doctor-card:hover {
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+    
+    .doctor-avatar {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #4ecdc4 0%, #44b0a0 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 28px;
+        flex-shrink: 0;
+    }
+    
+    .status-badge {
+        display: inline-block;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+    
+    .status-active {
+        background: #d4edda;
+        color: #155724;
+    }
+    
+    .status-inactive {
+        background: #f8d7da;
+        color: #721c24;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+    }
+    
+    .action-buttons button {
+        flex: 1;
+        padding: 8px 15px;
+        font-size: 0.9rem;
+        border-radius: 6px;
+        border: none;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    
+    .btn-deactivate {
+        background-color: #ffc107;
+        color: #333;
+    }
+    
+    .btn-deactivate:hover {
+        background-color: #e0a800;
+    }
+    
+    .btn-activate {
+        background-color: #28a745;
+        color: white;
+    }
+    
+    .btn-activate:hover {
+        background-color: #218838;
+    }
+    
+    .btn-delete {
+        background-color: #dc3545;
+        color: white;
+    }
+    
+    .btn-delete:hover {
+        background-color: #c82333;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+    }
+    
+    .empty-state i {
+        font-size: 4rem;
+        color: #ddd;
+        margin-bottom: 20px;
+    }
+</style>
+
+<!-- Header -->
+<div class="doctors-header">
+    <div class="container">
+        <h1 class="mb-2">
+            <i class="fas fa-stethoscope me-3"></i>Manage Doctors
+        </h1>
+        <p class="lead mb-0">View, edit, and manage doctor profiles</p>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Alert Messages -->
+    {% if messages %}
+    <div class="row mb-4">
+        <div class="col-12">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle me-2"></i>
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Stats Bar -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-6">
+                            <h5 class="mb-1">{{ total_doctors }}</h5>
+                            <small class="text-muted">Total Doctors</small>
+                        </div>
+                        <div class="col-md-6">
+                            <h5 class="mb-1">{{ active_doctors }}</h5>
+                            <small class="text-muted">Active Doctors</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Doctors List -->
+    {% if doctors %}
+    <div class="row">
+        <div class="col-12">
+            {% for doctor in doctors %}
+            <div class="card doctor-card">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <!-- Doctor Info -->
+                        <div class="col-md-8">
+                            <div class="d-flex gap-3">
+                                <div class="doctor-avatar">
+                                    <i class="fas fa-user-md"></i>
+                                </div>
+                                <div>
+                                    <h5 class="mb-2">{{ doctor.get_full_name }}</h5>
+                                    <p class="mb-1">
+                                        <i class="fas fa-envelope me-2 text-muted"></i>
+                                        <a href="mailto:{{ doctor.email }}" class="text-decoration-none">
+                                            {{ doctor.email }}
+                                        </a>
+                                    </p>
+                                    <p class="mb-1">
+                                        <i class="fas fa-phone me-2 text-muted"></i>
+                                        {{ doctor.phone_number|default:"Not provided" }}
+                                    </p>
+                                    <p class="mb-0">
+                                        <i class="fas fa-calendar-alt me-2 text-muted"></i>
+                                        Joined: {{ doctor.date_joined|date:"M d, Y" }}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Status & Actions -->
+                        <div class="col-md-4">
+                            <div class="text-end">
+                                {% if doctor.is_active %}
+                                <span class="status-badge status-active">
+                                    <i class="fas fa-check-circle me-1"></i>Active
+                                </span>
+                                {% else %}
+                                <span class="status-badge status-inactive">
+                                    <i class="fas fa-times-circle me-1"></i>Inactive
+                                </span>
+                                {% endif %}
+                                
+                                <!-- Action Buttons -->
+                                <form method="post" class="action-buttons">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="doctor_id" value="{{ doctor.id }}">
+                                    
+                                    {% if doctor.is_active %}
+                                    <button type="submit" name="action" value="deactivate" 
+                                            class="btn-deactivate"
+                                            onclick="return confirm('Deactivate {{ doctor.get_full_name }}?')">
+                                        <i class="fas fa-ban me-1"></i>Deactivate
+                                    </button>
+                                    {% else %}
+                                    <button type="submit" name="action" value="activate" 
+                                            class="btn-activate"
+                                            onclick="return confirm('Activate {{ doctor.get_full_name }}?')">
+                                        <i class="fas fa-check me-1"></i>Activate
+                                    </button>
+                                    {% endif %}
+                                    
+                                    <button type="submit" name="action" value="delete" 
+                                            class="btn-delete"
+                                            onclick="return confirm('Delete {{ doctor.get_full_name }}? This cannot be undone.')">
+                                        <i class="fas fa-trash me-1"></i>Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    {% else %}
+    <!-- Empty State -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card doctor-card">
+                <div class="empty-state">
+                    <i class="fas fa-stethoscope"></i>
+                    <h4 class="mt-3">No Doctors Found</h4>
+                    <p class="text-muted">There are no doctors in the system yet.</p>
+                    <a href="{% url 'admin_dashboard' %}" class="btn btn-primary mt-3">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

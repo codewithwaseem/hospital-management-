@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Service Charges - Sehat Clinic{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="card">
+        <div class="card-header bg-white">
+            <div class="row align-items-center">
+                <div class="col">
+                    <h4 class="mb-0"><i class="fas fa-list me-2"></i>Service Charges</h4>
+                </div>
+                <div class="col-auto">
+                    <a href="{% url 'service_charge_form' %}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus me-1"></i>Add Service
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="alert alert-info">Service charges will be listed here.</div>
+        </div>
+    </div>
+</div>
+{% endblock %}

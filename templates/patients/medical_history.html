@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Medical History - Sehat Clinic{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-8">
+                <h1 class="display-4 mb-0">
+                    <i class="fas fa-file-medical me-3"></i>Medical History
+                </h1>
+                <p class="lead mb-0">Your complete medical records and visit history.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container mt-5 mb-5">
+    {% if medical_records %}
+        <div class="row">
+            {% for record in medical_records %}
+            <div class="col-lg-8 mx-auto mb-4">
+                <div class="card border-left border-primary">
+                    <div class="card-header bg-white">
+                        <div class="row align-items-center">
+                            <div class="col-md-6">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-user-md me-2 text-primary"></i>Dr. {{ record.doctor.get_full_name }}
+                                </h5>
+                                <small class="text-muted">{{ record.appointment_date|date:"d M Y, h:i A" }}</small>
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <span class="badge bg-success">Completed</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        {% if record.diagnosis %}
+                        <div class="mb-3">
+                            <h6 class="text-uppercase text-muted mb-2">
+                                <i class="fas fa-stethoscope me-2"></i>Diagnosis
+                            </h6>
+                            <p class="card-text">{{ record.diagnosis }}</p>
+                        </div>
+                        {% endif %}
+
+                        {% if record.prescription %}
+                        <div class="mb-3">
+                            <h6 class="text-uppercase text-muted mb-2">
+                                <i class="fas fa-prescription-bottle me-2"></i>Prescription
+                            </h6>
+                            <p class="card-text">{{ record.prescription }}</p>
+                        </div>
+                        {% endif %}
+
+                        {% if record.notes %}
+                        <div class="mb-3">
+                            <h6 class="text-uppercase text-muted mb-2">
+                                <i class="fas fa-clipboard me-2"></i>Notes
+                            </h6>
+                            <p class="card-text">{{ record.notes }}</p>
+                        </div>
+                        {% endif %}
+
+                        <hr>
+
+                        <div class="row text-center">
+                            <div class="col-6">
+                                <small class="text-muted">Appointment Type</small>
+                                <div class="fw-bold">{{ record.get_appointment_type_display }}</div>
+                            </div>
+                            <div class="col-6">
+                                <small class="text-muted">Status</small>
+                                <div class="fw-bold">{{ record.get_status_display }}</div>
+                            </div>
+                        </div>
+
+                        <div class="mt-3">
+                            <a href="{% url 'appointment_detail' record.id %}" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-eye me-1"></i>View Full Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-folder-open fa-4x text-muted mb-3"></i>
+            <h5>No Medical Records Found</h5>
+            <p class="text-muted">You don't have any completed appointments with medical records yet.</p>
+            <a href="{% url 'book_appointment' %}" class="btn btn-primary mt-3">
+                <i class="fas fa-calendar-plus me-1"></i>Book Your First Appointment
+            </a>
+        </div>
+    {% endif %}
+
+    <div class="row mt-5">
+        <div class="col-lg-8 mx-auto">
+            <div class="d-grid gap-2">
+                <a href="{% url 'patient_dashboard' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .dashboard-header {
+        background: linear-gradient(135deg, var(--primary-color) 0%, #2a7a9a 100%);
+        color: white;
+        padding: 40px 0;
+        margin-bottom: 30px;
+    }
+
+    .dashboard-header h1,
+    .dashboard-header p {
+        color: white;
+    }
+
+    .card {
+        border: none;
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    }
+
+    .card-header {
+        border-bottom: 1px solid #e3e6f0 !important;
+        padding: 1.5rem;
+    }
+
+    .border-left {
+        border-left: 4px solid !important;
+    }
+</style>
+{% endblock %}

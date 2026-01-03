@@ -1,0 +1,358 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard - Sehat Clinic{% endblock %}
+
+{% block content %}
+<style>
+    .admin-header {
+        background: linear-gradient(135deg, #1a5f7a 0%, #0d3d4f 100%);
+        color: white;
+        padding: 40px 0;
+        margin-bottom: 30px;
+    }
+    
+    .stat-card {
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+    }
+    
+    .stat-card h2 {
+        color: #1a5f7a;
+        font-weight: 700;
+    }
+    
+    .stat-card .card-icon {
+        font-size: 2.5rem;
+        color: #57cc99;
+        opacity: 0.3;
+    }
+    
+    .admin-btn {
+        border-radius: 8px;
+        padding: 12px 24px;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+    
+    .admin-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(26, 95, 122, 0.3);
+    }
+    
+    .menu-card {
+        border: none;
+        border-radius: 10px;
+        text-decoration: none;
+        color: inherit;
+        transition: all 0.3s;
+        padding: 25px;
+        text-align: center;
+    }
+    
+    .menu-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        text-decoration: none;
+        color: inherit;
+    }
+    
+    .menu-card i {
+        font-size: 2rem;
+        margin-bottom: 15px;
+    }
+    
+    .menu-card.approve-card {
+        background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+        color: white;
+    }
+    
+    .menu-card.doctor-card {
+        background: linear-gradient(135deg, #4ecdc4 0%, #44b0a0 100%);
+        color: white;
+    }
+    
+    .menu-card.patient-card {
+        background: linear-gradient(135deg, #95e1d3 0%, #7dd3c0 100%);
+        color: #333;
+    }
+    
+    .menu-card.staff-card {
+        background: linear-gradient(135deg, #ffd89b 0%, #ffb84d 100%);
+        color: #333;
+    }
+    
+    .recent-table {
+        font-size: 0.95rem;
+    }
+    
+    .badge-pending {
+        background-color: #ffc107;
+        color: #333;
+    }
+    
+    .badge-approved {
+        background-color: #28a745;
+    }
+    
+    .badge-active {
+        background-color: #17a2b8;
+    }
+    
+    .pending-badge {
+        display: inline-block;
+        background: #fff3cd;
+        color: #856404;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+</style>
+
+<!-- Admin Header -->
+<div class="admin-header">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="mb-2">
+                    <i class="fas fa-cogs me-3"></i>Admin Control Panel
+                </h1>
+                <p class="lead mb-0">Manage hospital operations, approve users, and monitor system activity</p>
+            </div>
+            <div class="col-md-4 text-end">
+                <div class="display-4 text-light">
+                    <i class="fas fa-chart-pie"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid">
+    <!-- Alert Messages -->
+    {% if messages %}
+    <div class="row mb-4">
+        <div class="col-12">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+                <i class="fas fa-{{ message.tags|default:'info' }}-circle me-2"></i>
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Key Statistics -->
+    <div class="row mb-5">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stat-card h-100">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <h6 class="text-uppercase text-muted mb-2">Total Users</h6>
+                            <h2 class="mb-0">{{ total_approved_users }}</h2>
+                            <small class="text-muted">Active approved users</small>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-users card-icon"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stat-card h-100">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <h6 class="text-uppercase text-muted mb-2">Pending Approvals</h6>
+                            <h2 class="mb-0 text-warning">{{ pending_approvals }}</h2>
+                            <small class="text-muted">Awaiting approval</small>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-clock card-icon text-warning"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stat-card h-100">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <h6 class="text-uppercase text-muted mb-2">Total Doctors</h6>
+                            <h2 class="mb-0">{{ total_doctors }}</h2>
+                            <small class="text-muted">Active doctors</small>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-user-md card-icon"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stat-card h-100">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <h6 class="text-uppercase text-muted mb-2">Total Patients</h6>
+                            <h2 class="mb-0">{{ total_patients }}</h2>
+                            <small class="text-muted">Active patients</small>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-user-injured card-icon"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions Menu -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h4 class="mb-4">
+                <i class="fas fa-bolt me-2 text-warning"></i>Management Center
+            </h4>
+        </div>
+        
+        <!-- Pending Approvals -->
+        <div class="col-lg-3 col-md-6 mb-4">
+            <a href="{% url 'user_approval' %}" class="menu-card card approve-card">
+                <div>
+                    <i class="fas fa-check-circle"></i>
+                    <h5 class="mt-3 mb-2">Pending Approvals</h5>
+                    <p class="mb-0">Review & approve new registrations</p>
+                    {% if pending_approvals > 0 %}
+                    <span class="pending-badge mt-3" style="background: rgba(255,255,255,0.3);">
+                        {{ pending_approvals }} Pending
+                    </span>
+                    {% endif %}
+                </div>
+            </a>
+        </div>
+        
+        <!-- Manage Doctors -->
+        <div class="col-lg-3 col-md-6 mb-4">
+            <a href="{% url 'manage_doctors' %}" class="menu-card card doctor-card">
+                <div>
+                    <i class="fas fa-stethoscope"></i>
+                    <h5 class="mt-3 mb-2">Manage Doctors</h5>
+                    <p class="mb-0">Add, edit, or deactivate doctors</p>
+                    <span class="pending-badge mt-3" style="background: rgba(255,255,255,0.3);">
+                        {{ total_doctors }} Active
+                    </span>
+                </div>
+            </a>
+        </div>
+        
+        <!-- Manage Patients -->
+        <div class="col-lg-3 col-md-6 mb-4">
+            <a href="{% url 'manage_patients' %}" class="menu-card card patient-card">
+                <div>
+                    <i class="fas fa-user-check"></i>
+                    <h5 class="mt-3 mb-2">Manage Patients</h5>
+                    <p class="mb-0">View and manage patient records</p>
+                    <span class="pending-badge mt-3">
+                        {{ total_patients }} Active
+                    </span>
+                </div>
+            </a>
+        </div>
+        
+        <!-- Manage Staff -->
+        <div class="col-lg-3 col-md-6 mb-4">
+            <a href="{% url 'manage_staff' %}" class="menu-card card staff-card">
+                <div>
+                    <i class="fas fa-people-carry"></i>
+                    <h5 class="mt-3 mb-2">Manage Staff</h5>
+                    <p class="mb-0">Manage hospital staff members</p>
+                    <span class="pending-badge mt-3">
+                        {{ total_staff }} Active
+                    </span>
+                </div>
+            </a>
+        </div>
+    </div>
+    
+    <!-- Recent Registrations -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history me-2"></i>Recent User Registrations
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_registrations %}
+                    <div class="table-responsive">
+                        <table class="table table-hover recent-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>User Type</th>
+                                    <th>Status</th>
+                                    <th>Registered</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for user in recent_registrations %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ user.get_full_name }}</strong>
+                                    </td>
+                                    <td>{{ user.email }}</td>
+                                    <td>
+                                        <span class="badge bg-info">{{ user.get_user_type_display }}</span>
+                                    </td>
+                                    <td>
+                                        {% if user.is_approved %}
+                                        <span class="badge bg-success">Approved</span>
+                                        {% else %}
+                                        <span class="badge badge-pending">Pending</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">
+                                            {{ user.date_joined|date:"M d, Y" }}
+                                        </small>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info mb-0">
+                        <i class="fas fa-info-circle me-2"></i>No recent registrations found.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .alert-info-circle::before {
+        content: "";
+    }
+</style>
+{% endblock %}
